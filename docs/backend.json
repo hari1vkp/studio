@@ -1,0 +1,125 @@
+{
+  "entities": {
+    "Task": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Task",
+      "type": "object",
+      "description": "Represents a task assigned to an employee.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the task."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the task."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the task."
+        },
+        "assigneeId": {
+          "type": "string",
+          "description": "Reference to the Employee assigned to the task. (Relationship: Employee 1:N Task)"
+        },
+        "dueDate": {
+          "type": "string",
+          "description": "Due date for the task.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "Current status of the task (e.g., To Do, In Progress, Completed)."
+        },
+        "comments": {
+          "type": "string",
+          "description": "Additional comments or notes related to the task."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "assigneeId",
+        "dueDate",
+        "status"
+      ]
+    },
+    "Employee": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Employee",
+      "type": "object",
+      "description": "Represents an employee in the system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the employee."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the employee."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the employee.",
+          "format": "email"
+        },
+        "jobTitle": {
+          "type": "string",
+          "description": "Job title of the employee."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "email"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/employees/{employeeId}",
+        "definition": {
+          "entityName": "Employee",
+          "schema": {
+            "$ref": "#/backend/entities/Employee"
+          },
+          "description": "Stores employee data.  The employeeId is the Firebase Auth UID.",
+          "params": [
+            {
+              "name": "employeeId",
+              "description": "The unique identifier of the employee.  This matches the Firebase Auth UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/tasks/{taskId}",
+        "definition": {
+          "entityName": "Task",
+          "schema": {
+            "$ref": "#/backend/entities/Task"
+          },
+          "description": "Stores tasks assigned to a specific user. `userId` corresponds to the `assigneeId` in the Task schema. Tasks are stored under the user to which they are assigned.  Authorization independence is achieved because access control depends solely on whether the `userId` matches the authenticated user's ID.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user (employee) to whom the task is assigned. Corresponds to the `assigneeId` field in the Task entity."
+            },
+            {
+              "name": "taskId",
+              "description": "The unique identifier for the task."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to provide a secure, scalable, and easily maintainable backend for the TaskMaster Pro application. The core principle is Authorization Independence, achieved through denormalization. Each task is stored under the employee who is assigned to it, allowing straightforward security rules based on the request's authenticated user ID.  The structure follows the recommended `User 1:N Entity` pattern. All tasks for a given employee are located under the `/users/{userId}/tasks/{taskId}` path. This approach simplifies `list` operations (QAPs), as it allows for direct retrieval of tasks assigned to a specific employee without the need for complex queries or rule evaluations.  The `Employee` data is stored separately in `/employees/{employeeId}`. This simplifies user management and allows for potential future expansion of employee profiles. The structure also facilitates straightforward filtering of tasks by employee and status, supporting core application features. No membership maps or additional roles are required based on current specifications."
+  }
+}
