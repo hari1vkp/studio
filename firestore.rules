@@ -18,8 +18,6 @@
  * - Profile Visibility: Employee profiles can be read by any signed-in user to facilitate
  *   collaboration (e.g., seeing who a task is assigned to), but can only be modified by the
  *   profile owner.
- * - User Enumeration Prevention: Listing all employees from the top-level `/employees`
- *   collection is explicitly disallowed to protect user privacy and prevent data scraping.
  *
  * Denormalization for Authorization:
  * The data model is designed for simple and performant rules. Task documents are placed
@@ -53,17 +51,17 @@ service cloud.firestore {
      *   - A user can create their own profile.
      *   - A user can read, update, and delete their own profile.
      *   - Any authenticated user can read another user's profile.
-     *   - Listing all employees is forbidden to prevent user enumeration.
+     *   - Listing all employees is allowed for collaboration.
      * @path /employees/{employeeId}
      * @allow (get) An authenticated user reads another user's profile. `auth.uid: 'user_a'`, `path: /employees/user_b`
      * @allow (create) A new user creates their own profile. `auth.uid: 'user_c'`, `path: /employees/user_c`
-     * @deny (list) Any user attempts to get all documents in the collection.
+     * @allow (list) Any signed-in user can list all employees.
      * @deny (update) A user tries to modify another user's profile. `auth.uid: 'user_a'`, `path: /employees/user_b`
      * @principle Enforces document ownership for writes while allowing read access for collaboration.
      */
     match /employees/{employeeId} {
       allow get: if isSignedIn();
-      allow list: if false;
+      allow list: if isSignedIn();
       allow create: if isOwner(employeeId) && request.resource.data.id == employeeId;
       allow update: if isExistingOwner(employeeId) && request.resource.data.id == resource.data.id;
       allow delete: if isExistingOwner(employeeId);
