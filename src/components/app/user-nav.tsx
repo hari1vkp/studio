@@ -1,3 +1,5 @@
+'use client';
+
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -11,9 +13,21 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { LogOut, Settings, User } from 'lucide-react';
 import { employees } from '@/lib/data';
+import { useState, useEffect } from 'react';
+import type { Employee } from '@/lib/types';
 
 export function UserNav() {
-  const user = employees[0]; // mock user
+  const [user, setUser] = useState<Employee | null>(null);
+
+  useEffect(() => {
+    // In a real app, you'd fetch the current user.
+    // For now, we'll just use the first employee.
+    setUser(employees[0]);
+  }, []);
+
+  if (!user) {
+    return null; // or a loading skeleton
+  }
 
   return (
     <DropdownMenu>

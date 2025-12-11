@@ -6,7 +6,7 @@ import { employees } from '@/lib/data';
 import type { Task } from '@/lib/types';
 import { TaskStatusBadge } from './task-status-badge';
 import { Calendar } from 'lucide-react';
-import { format, isPast, differenceInDays } from 'date-fns';
+import { format, isPast, differenceInDays, parseISO } from 'date-fns';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '../ui/sheet';
 import { Separator } from '../ui/separator';
 
@@ -16,11 +16,12 @@ type TaskCardProps = {
 
 export function TaskCard({ task }: TaskCardProps) {
   const assignee = employees.find((e) => e.id === task.assigneeId);
-  const dueDate = new Date(task.dueDate);
+  const dueDate = parseISO(task.dueDate);
   const isOverdue = isPast(dueDate) && task.status !== 'Done';
   const daysDifference = differenceInDays(dueDate, new Date());
 
   const dueDateText = () => {
+    if (task.status === 'Done') return 'Completed';
     if (isOverdue) return `${Math.abs(daysDifference)} days overdue`;
     if (daysDifference === 0) return 'Due today';
     return `Due in ${daysDifference} days`;

@@ -1,14 +1,36 @@
+'use client';
+
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { employees, tasks } from '@/lib/data';
 import { TaskCard } from '@/components/app/task-card';
 import { CreateTask } from '@/components/app/create-task';
+import { useState, useEffect } from 'react';
 
 export default function TasksByEmployeePage() {
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   const tasksByEmployee = employees.map((employee) => ({
     ...employee,
     tasks: tasks.filter((task) => task.assigneeId === employee.id),
   }));
+
+  if (!isClient) {
+    return (
+        <div className="flex flex-col gap-8">
+            <div className="flex justify-between items-start gap-4">
+                <div className="flex-1">
+                    <h1 className="text-3xl font-bold tracking-tight">Tasks by Employee</h1>
+                    <p className="text-muted-foreground">View all tasks assigned to each team member.</p>
+                </div>
+            </div>
+        </div>
+    )
+  }
 
   return (
     <div className="flex flex-col gap-8">

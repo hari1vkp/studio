@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Table,
@@ -39,12 +39,18 @@ import { useToast } from '@/hooks/use-toast';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export default function EmployeesPage() {
-  const [employees, setEmployees] = useState<Employee[]>(initialEmployees);
+  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [isClient, setIsClient] = useState(false);
   const [isAddDialogOpen, setAddDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
   const [newEmployee, setNewEmployee] = useState({ name: '', email: '', avatar: '' });
   const { toast } = useToast();
+
+  useEffect(() => {
+    setEmployees(initialEmployees);
+    setIsClient(true);
+  }, []);
 
   const handleAddEmployee = () => {
     if (!newEmployee.name || !newEmployee.email) {
@@ -56,7 +62,7 @@ export default function EmployeesPage() {
       return;
     }
     const newId = (Math.max(...employees.map(e => parseInt(e.id))) + 1).toString();
-    const avatarUrl = newEmployee.avatar || PlaceHolderImages.find(img => img.id === `avatar-${(employees.length % 5) + 1}`)?.imageUrl || '';
+    const avatarUrl = newEmployee.avatar || PlaceHolderImages.find(img => img.id === `avatar-${(employees.length % 5) + 1}`)?.imageUrl || 'https://picsum.photos/seed/6/200/200';
     
     setEmployees([...employees, { ...newEmployee, id: newId, avatar: avatarUrl }]);
     setNewEmployee({ name: '', email: '', avatar: '' });
@@ -83,6 +89,10 @@ export default function EmployeesPage() {
       setSelectedEmployee(null);
     }
   };
+
+  if (!isClient) {
+    return null; // or a loading skeleton
+  }
 
   return (
     <div className="mx-auto w-full max-w-7xl">
