@@ -15,7 +15,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { CalendarIcon, PlusCircle } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
@@ -28,7 +27,8 @@ import { useToast } from '@/hooks/use-toast';
 
 export function CreateTask() {
   const [isClient, setIsClient] = useState(false);
-  const [isDialogOpen, setDialogOpen] = useState(false);
+  const [isFormDialogOpen, setFormDialogOpen] = useState(false);
+  const [isCalendarOpen, setCalendarOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [assigneeId, setAssigneeId] = useState<string | undefined>();
@@ -46,6 +46,8 @@ export function CreateTask() {
 
   const tasksCollectionRef = useMemoFirebase(() => {
     if (!firestore || !user || !assigneeId) return null;
+    // Note: This logic assumes you are creating a task for another user.
+    // The security rules must allow this.
     return collection(firestore, 'users', assigneeId, 'tasks');
   }, [firestore, user, assigneeId]);
 
@@ -82,13 +84,13 @@ export function CreateTask() {
     setDescription('');
     setAssigneeId(undefined);
     setDueDate(undefined);
-    setDialogOpen(false);
+    setFormDialogOpen(false);
   };
   
   if (!isClient) return null;
 
   return (
-    <Dialog open={isDialogOpen} onOpenChange={setDialogOpen}>
+    <Dialog open={isFormDialogOpen} onOpenChange={setFormDialogOpen}>
       <DialogTrigger asChild>
         <Button>
           <PlusCircle className="mr-2 h-4 w-4" />
@@ -134,25 +136,28 @@ export function CreateTask() {
             <Label htmlFor="due-date" className="text-right">
               Due Date
             </Label>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  variant={'outline'}
-                  className={cn('w-full justify-start text-left font-normal col-span-3', !dueDate && 'text-muted-foreground')}
-                >
-                  <CalendarIcon className="mr-2 h-4 w-4" />
-                  {dueDate ? format(dueDate, 'PPP') : <span>Pick a date</span>}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0">
-                <Calendar 
-                  mode="single" 
-                  selected={dueDate} 
-                  onSelect={setDueDate}
-                  initialFocus 
-                />
-              </PopoverContent>
-            </Popover>
+            <Dialog open={isCalendarOpen} onOpenChange={setCalendarOpen}>
+              <DialogTrigger asChild>
+                  <Button
+                    variant={'outline'}
+                    className={cn('w-full justify-start text-left font-normal col-span-3', !dueDate && 'text-muted-foreground')}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {dueDate ? format(dueDate, 'PPP') : <span>Pick a date</span>}
+                  </Button>
+              </DialogTrigger>
+              <DialogContent className="w-auto">
+                 <Calendar 
+                    mode="single" 
+                    selected={dueDate} 
+                    onSelect={(date) => {
+                      setDueDate(date);
+                      setCalendarOpen(false);
+                    }}
+                    initialFocus 
+                  />
+              </DialogContent>
+            </Dialog>
           </div>
         </div>
         <DialogFooter>
