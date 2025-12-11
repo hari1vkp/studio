@@ -23,7 +23,7 @@ export default function DashboardPage() {
   const getAssignee = (assigneeId: string) => employees.find((e) => e.id === assigneeId);
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-8 max-w-7xl mx-auto">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
         <p className="text-muted-foreground">An overview of your team&apos;s tasks and progress.</p>
