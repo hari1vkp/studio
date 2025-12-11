@@ -16,6 +16,7 @@ const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/tasks/by-status', icon: Columns, label: 'Tasks by Status' },
   { href: '/tasks/by-employee', icon: Users, label: 'Tasks by Employee' },
+  { href: '/employees', icon: Users, label: 'Employees' },
   { href: '/ai-assistant', icon: Bot, label: 'AI Assistant' },
 ];
 
@@ -35,7 +36,7 @@ export function SidebarNav() {
         <SidebarMenu>
           {navItems.map((item) => (
             <SidebarMenuItem key={item.href}>
-               <Link href={item.href} legacyBehavior={false} passHref onClick={() => setOpenMobile(false)}>
+              <Link href={item.href} onClick={() => setOpenMobile(false)}>
                 <SidebarMenuButton
                   isActive={pathname.startsWith(item.href)}
                   tooltip={item.label}
