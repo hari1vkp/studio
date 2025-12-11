@@ -4,7 +4,7 @@
 import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 import { VariantProps, cva } from "class-variance-authority"
-import { PanelLeft } from "lucide-react"
+import { PanelLeft, X } from "lucide-react"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import { cn } from "@/lib/utils"
@@ -13,7 +13,6 @@ import { Separator } from "@/components/ui/separator"
 import {
   Sheet,
   SheetContent,
-  SheetTrigger as SheetTriggerPrimitive,
 } from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
@@ -86,7 +85,7 @@ const SidebarProvider = React.forwardRef<
               ...style,
             } as React.CSSProperties
           }
-          className={cn("group/sidebar-wrapper flex min-h-screen", className)}
+          className={cn("group/sidebar-wrapper", className)}
           ref={ref}
           {...props}
         >
@@ -107,24 +106,28 @@ const Sidebar = React.forwardRef<
   const { state, openMobile, setOpenMobile } = useSidebar()
   return (
     <>
-      <div
+      <aside
         ref={ref}
         className={cn(
-          "hidden md:block text-sidebar-foreground",
-          "data-[state=collapsed]:w-[--sidebar-width-icon] w-[--sidebar-width] transition-all duration-200"
+          "hidden md:flex md:flex-col text-sidebar-foreground fixed top-0 h-screen border-r",
+          "data-[state=collapsed]:w-[--sidebar-width-icon] w-[--sidebar-width] transition-all duration-200",
+          className
         )}
         data-state={state}
+        {...props}
       >
-        <aside className="h-full w-full border-r" {...props}>
-          {children}
-        </aside>
-      </div>
+        {children}
+      </aside>
       <Sheet open={openMobile} onOpenChange={setOpenMobile}>
         <SheetContent
           side={side}
-          className="w-[--sidebar-width] bg-background p-0 [&>button]:hidden"
+          className="w-[--sidebar-width] bg-background p-0"
         >
           <div className="flex h-full w-full flex-col">{children}</div>
+           <Button variant="ghost" size="icon" className="absolute right-4 top-4 h-8 w-8" onClick={() => setOpenMobile(false)}>
+            <X className="h-4 w-4" />
+            <span className="sr-only">Close</span>
+          </Button>
         </SheetContent>
       </Sheet>
     </>
@@ -134,7 +137,7 @@ Sidebar.displayName = "Sidebar"
 
 const SidebarTrigger = React.forwardRef<
   React.ElementRef<typeof Button>,
-  React.ComponentProps<typeof Button>
+  Omit<React.ComponentProps<typeof Button>, 'onClick'>
 >(({ className, ...props }, ref) => {
   const { toggleSidebar } = useSidebar()
   return (
@@ -143,7 +146,7 @@ const SidebarTrigger = React.forwardRef<
       data-sidebar="trigger"
       variant="ghost"
       size="icon"
-      className={cn("h-8 w-8 md:hidden", className)}
+      className={cn("h-8 w-8", className)}
       onClick={toggleSidebar}
       {...props}
     >
@@ -158,11 +161,14 @@ const SidebarInset = React.forwardRef<
   HTMLDivElement,
   React.ComponentProps<"main">
 >(({ className, ...props }, ref) => {
+  const { state } = useSidebar();
   return (
-    <main
+    <div
       ref={ref}
       className={cn(
-        "flex-1",
+        "flex-1 flex flex-col",
+        "md:transition-[margin-left] md:duration-200",
+        state === "expanded" ? "md:ml-[--sidebar-width]" : "md:ml-[--sidebar-width-icon]",
         className
       )}
       {...props}
@@ -262,7 +268,7 @@ const SidebarMenuItem = React.forwardRef<
 SidebarMenuItem.displayName = "SidebarMenuItem"
 
 const sidebarMenuButtonVariants = cva(
-  "peer/menu-button flex w-full items-center gap-3 overflow-hidden rounded-md p-2 text-left text-sm outline-none ring-sidebar-ring transition-[width,height,padding] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-[[data-sidebar=menu-action]]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-data-[state=collapsed]/sidebar-wrapper:justify-center group-data-[state=collapsed]/sidebar-wrapper:!p-2 [&>span:last-child]:truncate group-data-[state=collapsed]/sidebar-wrapper:[&>span:last-child]:hidden [&>svg]:size-4 [&>svg]:shrink-0",
+  "peer/menu-button flex w-full items-center gap-3 overflow-hidden rounded-md p-2 text-left text-sm outline-none ring-sidebar-ring transition-[width,height,padding] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-[[data-sidebar=menu-action]]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-data-[state=collapsed]:justify-center group-data-[state=collapsed]:!p-2 [&>span:last-child]:truncate group-data-[state=collapsed]:[&>span:last-child]:hidden [&>svg]:size-4 [&>svg]:shrink-0",
   {
     variants: {
       variant: {
