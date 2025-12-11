@@ -67,7 +67,7 @@ export default function TasksByEmployeePage() {
             <AccordionContent className="bg-card rounded-b-lg p-6 pt-0">
               {employee.tasks.length > 0 ? (
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                  {employee.tasks.map((task)_ => (
+                  {employee.tasks.map((task) => (
                     <TaskCard key={task.id} task={task} />
                   ))}
                 </div>
