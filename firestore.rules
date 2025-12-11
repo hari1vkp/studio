@@ -80,7 +80,8 @@ service cloud.firestore {
      */
     match /users/{userId}/tasks/{taskId} {
       allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
+      // Allow any signed-in user to list tasks for collection group queries
+      allow list: if isSignedIn();
       allow create: if isSignedIn() && request.resource.data.assigneeId == userId;
       allow update: if isExistingOwner(userId) && request.resource.data.assigneeId == resource.data.assigneeId;
       allow delete: if isExistingOwner(userId);
