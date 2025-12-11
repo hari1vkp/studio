@@ -22,8 +22,9 @@ Follow these instructions to get a local copy up and running.
 
 1.  **Clone the repository:**
     ```bash
-    git clone <repository-url>
-    cd <repository-name>
+    git clone https://github.com/hari1vkp/studio
+    cd studio
+
     ```
 
 2.  **Install dependencies:**
