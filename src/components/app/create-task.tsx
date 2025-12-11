@@ -147,6 +147,9 @@ export function CreateTask() {
                   </Button>
               </DialogTrigger>
               <DialogContent className="w-auto">
+                 <DialogHeader>
+                    <DialogTitle>Pick a date</DialogTitle>
+                 </DialogHeader>
                  <Calendar 
                     mode="single" 
                     selected={dueDate} 
