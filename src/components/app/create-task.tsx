@@ -19,7 +19,7 @@ import { CalendarIcon, PlusCircle } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
-import { useCollection, useUser, addDocumentNonBlocking } from '@/firebase';
+import { useCollection, addDocumentNonBlocking } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { useFirestore, useMemoFirebase } from '@/firebase/provider';
 import type { Employee } from '@/lib/types';
@@ -36,7 +36,6 @@ export function CreateTask() {
   const { toast } = useToast();
   
   const firestore = useFirestore();
-  const { user } = useUser();
 
   const employeesQuery = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -45,16 +44,14 @@ export function CreateTask() {
   const { data: employees } = useCollection<Employee>(employeesQuery);
 
   const tasksCollectionRef = useMemoFirebase(() => {
-    if (!firestore || !user || !assigneeId) return null;
-    // Note: This logic assumes you are creating a task for another user.
-    // The security rules must allow this.
+    if (!firestore || !assigneeId) return null;
+    // This collection reference points to the tasks subcollection of the SELECTED assignee.
     return collection(firestore, 'users', assigneeId, 'tasks');
-  }, [firestore, user, assigneeId]);
+  }, [firestore, assigneeId]);
 
   useEffect(() => {
     setIsClient(true);
   },[]);
-
 
   const handleSaveTask = () => {
     if (!title || !assigneeId || !dueDate || !tasksCollectionRef) {
