@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -46,14 +46,14 @@ export function CreateTask() {
   const { data: employees } = useCollection<Employee>(employeesQuery);
 
   const tasksCollectionRef = useMemoFirebase(() => {
-    if (!firestore || !user) return null;
-    return collection(firestore, 'users', user.uid, 'tasks');
-  }, [firestore, user]);
+    if (!firestore || !user || !assigneeId) return null;
+    return collection(firestore, 'users', assigneeId, 'tasks');
+  }, [firestore, user, assigneeId]);
 
-
-  useState(() => {
+  useEffect(() => {
     setIsClient(true);
-  });
+  },[]);
+
 
   const handleSaveTask = () => {
     if (!title || !assigneeId || !dueDate || !tasksCollectionRef) {
@@ -69,7 +69,7 @@ export function CreateTask() {
       title,
       description,
       assigneeId,
-      dueDate: format(dueDate, 'yyyy-MM-dd'),
+      dueDate: dueDate.toISOString(),
       status: 'To Do',
     });
 
