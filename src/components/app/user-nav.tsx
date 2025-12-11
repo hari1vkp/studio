@@ -12,20 +12,39 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { LogOut, Settings, User } from 'lucide-react';
-import { employees } from '@/lib/data';
 import { useState, useEffect } from 'react';
 import type { Employee } from '@/lib/types';
+import { useAuth, useUser, useCollection } from '@/firebase';
+import { collection, query, where } from 'firebase/firestore';
+import { useFirestore, useMemoFirebase } from '@/firebase/provider';
+import { signOut } from 'firebase/auth';
 
 export function UserNav() {
-  const [user, setUser] = useState<Employee | null>(null);
+  const [isClient, setIsClient] = useState(false);
+  const { user } = useUser();
+  const auth = useAuth();
+  const firestore = useFirestore();
+
+  const employeeQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    // Assuming the user's email is a unique identifier in the employees collection
+    return query(collection(firestore, 'employees'), where('email', '==', user.email));
+  }, [firestore, user]);
+
+  const { data: employeeData } = useCollection<Employee>(employeeQuery);
+  const employee = employeeData?.[0];
 
   useEffect(() => {
-    // In a real app, you'd fetch the current user.
-    // For now, we'll just use the first employee.
-    setUser(employees[0]);
+    setIsClient(true);
   }, []);
 
-  if (!user) {
+  const handleLogout = () => {
+    if (auth) {
+      signOut(auth);
+    }
+  };
+
+  if (!isClient || !user) {
     return null; // or a loading skeleton
   }
 
@@ -34,17 +53,17 @@ export function UserNav() {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-9 w-9 rounded-full">
           <Avatar className="h-9 w-9">
-            <AvatarImage src={user.avatar} alt={user.name} />
-            <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+             {employee?.avatar && <AvatarImage src={employee.avatar} alt={employee.name} />}
+            <AvatarFallback>{employee?.name?.charAt(0) || user.email?.charAt(0)?.toUpperCase()}</AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">{user.name}</p>
+            <p className="text-sm font-medium leading-none">{employee?.name || 'Anonymous User'}</p>
             <p className="text-xs leading-none text-muted-foreground">
-              {user.email}
+              {user.email || 'No email'}
             </p>
           </div>
         </DropdownMenuLabel>
@@ -60,7 +79,7 @@ export function UserNav() {
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem>
+        <DropdownMenuItem onClick={handleLogout}>
           <LogOut />
           Log out
         </DropdownMenuItem>

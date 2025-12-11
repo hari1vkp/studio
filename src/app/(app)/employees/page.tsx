@@ -33,13 +33,14 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { PlusCircle, Trash2 } from 'lucide-react';
-import { employees as initialEmployees } from '@/lib/data';
 import type { Employee } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { useCollection, addDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
+import { collection, doc } from 'firebase/firestore';
+import { useFirestore, useMemoFirebase } from '@/firebase/provider';
 
 export default function EmployeesPage() {
-  const [employees, setEmployees] = useState<Employee[]>([]);
   const [isClient, setIsClient] = useState(false);
   const [isAddDialogOpen, setAddDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -47,8 +48,15 @@ export default function EmployeesPage() {
   const [newEmployee, setNewEmployee] = useState({ name: '', email: '', avatar: '' });
   const { toast } = useToast();
 
+  const firestore = useFirestore();
+
+  const employeesQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'employees');
+  }, [firestore]);
+  const { data: employees } = useCollection<Employee>(employeesQuery);
+
   useEffect(() => {
-    setEmployees(initialEmployees);
     setIsClient(true);
   }, []);
 
@@ -61,10 +69,13 @@ export default function EmployeesPage() {
       });
       return;
     }
-    const newId = (Math.max(...employees.map(e => parseInt(e.id))) + 1).toString();
-    const avatarUrl = newEmployee.avatar || PlaceHolderImages.find(img => img.id === `avatar-${(employees.length % 5) + 1}`)?.imageUrl || 'https://picsum.photos/seed/6/200/200';
     
-    setEmployees([...employees, { ...newEmployee, id: newId, avatar: avatarUrl }]);
+    const avatarUrl = newEmployee.avatar || PlaceHolderImages.find(img => img.id === `avatar-${((employees?.length || 0) % 5) + 1}`)?.imageUrl || 'https://picsum.photos/seed/6/200/200';
+    
+    if (firestore && employeesQuery) {
+        addDocumentNonBlocking(employeesQuery, { ...newEmployee, avatar: avatarUrl });
+    }
+
     setNewEmployee({ name: '', email: '', avatar: '' });
     setAddDialogOpen(false);
     toast({
@@ -79,8 +90,8 @@ export default function EmployeesPage() {
   };
 
   const handleDeleteConfirm = () => {
-    if (selectedEmployee) {
-      setEmployees(employees.filter((e) => e.id !== selectedEmployee.id));
+    if (selectedEmployee && firestore) {
+      deleteDocumentNonBlocking(doc(firestore, 'employees', selectedEmployee.id));
       setDeleteDialogOpen(false);
       toast({
         title: 'Employee Deleted',
@@ -95,112 +106,110 @@ export default function EmployeesPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-7xl">
-      <div className="flex flex-col gap-8">
-        <div className="flex justify-between items-center">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">Manage Employees</h1>
-            <p className="text-muted-foreground">Add, edit, or remove team members.</p>
-          </div>
-          <Dialog open={isAddDialogOpen} onOpenChange={setAddDialogOpen}>
-            <DialogTrigger asChild>
-              <Button>
-                <PlusCircle className="mr-2" />
-                Add Employee
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Add New Employee</DialogTitle>
-                <DialogDescription>
-                  Fill in the details below to add a new team member.
-                </DialogDescription>
-              </DialogHeader>
-              <div className="grid gap-4 py-4">
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="name" className="text-right">
-                    Name
-                  </Label>
-                  <Input
-                    id="name"
-                    value={newEmployee.name}
-                    onChange={(e) => setNewEmployee({ ...newEmployee, name: e.target.value })}
-                    className="col-span-3"
-                    placeholder="e.g. Jane Doe"
-                  />
-                </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="email" className="text-right">
-                    Email
-                  </Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    value={newEmployee.email}
-                    onChange={(e) => setNewEmployee({ ...newEmployee, email: e.target.value })}
-                    className="col-span-3"
-                    placeholder="e.g. jane.doe@example.com"
-                  />
-                </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="avatar" className="text-right">
-                    Avatar URL
-                  </Label>
-                  <Input
-                    id="avatar"
-                    value={newEmployee.avatar}
-                    onChange={(e) => setNewEmployee({ ...newEmployee, avatar: e.target.value })}
-                    className="col-span-3"
-                    placeholder="(Optional) Image URL"
-                  />
-                </div>
+    <div className="flex flex-col gap-8">
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Manage Employees</h1>
+          <p className="text-muted-foreground">Add, edit, or remove team members.</p>
+        </div>
+        <Dialog open={isAddDialogOpen} onOpenChange={setAddDialogOpen}>
+          <DialogTrigger asChild>
+            <Button>
+              <PlusCircle className="mr-2" />
+              Add Employee
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Add New Employee</DialogTitle>
+              <DialogDescription>
+                Fill in the details below to add a new team member.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="name" className="text-right">
+                  Name
+                </Label>
+                <Input
+                  id="name"
+                  value={newEmployee.name}
+                  onChange={(e) => setNewEmployee({ ...newEmployee, name: e.target.value })}
+                  className="col-span-3"
+                  placeholder="e.g. Jane Doe"
+                />
               </div>
-              <DialogFooter>
-                <Button variant="outline" onClick={() => setAddDialogOpen(false)}>Cancel</Button>
-                <Button onClick={handleAddEmployee}>Save Employee</Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="email" className="text-right">
+                  Email
+                </Label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={newEmployee.email}
+                  onChange={(e) => setNewEmployee({ ...newEmployee, email: e.target.value })}
+                  className="col-span-3"
+                  placeholder="e.g. jane.doe@example.com"
+                />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="avatar" className="text-right">
+                  Avatar URL
+                </Label>
+                <Input
+                  id="avatar"
+                  value={newEmployee.avatar}
+                  onChange={(e) => setNewEmployee({ ...newEmployee, avatar: e.target.value })}
+                  className="col-span-3"
+                  placeholder="(Optional) Image URL"
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setAddDialogOpen(false)}>Cancel</Button>
+              <Button onClick={handleAddEmployee}>Save Employee</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
 
-        <div className="border rounded-lg">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Employee</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+      <div className="border rounded-lg">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Employee</TableHead>
+              <TableHead>Email</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {employees && employees.map((employee) => (
+              <TableRow key={employee.id}>
+                <TableCell>
+                  <div className="flex items-center gap-4">
+                    <Avatar>
+                      <AvatarImage src={employee.avatar} alt={employee.name} />
+                      <AvatarFallback>{employee.name.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                    <span className="font-medium">{employee.name}</span>
+                  </div>
+                </TableCell>
+                <TableCell>{employee.email}</TableCell>
+                <TableCell className="text-right">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => handleDeleteClick(employee)}
+                    className="text-muted-foreground hover:text-destructive"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    <span className="sr-only">Delete</span>
+                  </Button>
+                </TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {employees.map((employee) => (
-                <TableRow key={employee.id}>
-                  <TableCell>
-                    <div className="flex items-center gap-4">
-                      <Avatar>
-                        <AvatarImage src={employee.avatar} alt={employee.name} />
-                        <AvatarFallback>{employee.name.charAt(0)}</AvatarFallback>
-                      </Avatar>
-                      <span className="font-medium">{employee.name}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell>{employee.email}</TableCell>
-                  <TableCell className="text-right">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleDeleteClick(employee)}
-                      className="text-muted-foreground hover:text-destructive"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                      <span className="sr-only">Delete</span>
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+            ))}
+          </TableBody>
+        </Table>
       </div>
 
       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setDeleteDialogOpen}>

@@ -2,25 +2,54 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { OverviewChart } from '@/components/app/overview-chart';
-import { tasks, employees } from '@/lib/data';
 import { isBefore, parseISO, differenceInDays } from 'date-fns';
 import { AlertCircle, CheckCircle2, CircleDashed, Users, ClipboardList } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { useCollection, useUser } from '@/firebase';
+import { collection } from 'firebase/firestore';
+import { useFirestore, useMemoFirebase } from '@/firebase/provider';
+import type { Employee, Task } from '@/lib/types';
+import { useEffect, useState } from 'react';
 
 export default function DashboardPage() {
-  const totalTasks = tasks.length;
-  const doneTasks = tasks.filter((task) => task.status === 'Done').length;
-  const inProgressTasks = tasks.filter((task) => task.status === 'In Progress').length;
+  const [isClient, setIsClient] = useState(false);
+  const firestore = useFirestore();
+  const { user } = useUser();
 
-  const tasksDueSoon = tasks
-    .filter((task) => {
-      if (task.status === 'Done' || !task.dueDate) return false;
-      const dueDate = parseISO(task.dueDate);
-      return isBefore(dueDate, new Date(new Date().getTime() + 3 * 24 * 60 * 60 * 1000));
-    })
-    .sort((a, b) => parseISO(a.dueDate).getTime() - parseISO(b.dueDate).getTime());
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
-  const getAssignee = (assigneeId: string) => employees.find((e) => e.id === assigneeId);
+  const employeesQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'employees');
+  }, [firestore]);
+  const { data: employees } = useCollection<Employee>(employeesQuery);
+
+  const tasksQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return collection(firestore, 'users', user.uid, 'tasks');
+  }, [firestore, user]);
+  const { data: tasks } = useCollection<Task>(tasksQuery);
+
+  const totalTasks = tasks?.length || 0;
+  const doneTasks = tasks?.filter((task) => task.status === 'Done').length || 0;
+  const inProgressTasks = tasks?.filter((task) => task.status === 'In Progress').length || 0;
+
+  const tasksDueSoon =
+    tasks
+      ?.filter((task) => {
+        if (task.status === 'Done' || !task.dueDate) return false;
+        const dueDate = parseISO(task.dueDate);
+        return isBefore(dueDate, new Date(new Date().getTime() + 3 * 24 * 60 * 60 * 1000));
+      })
+      .sort((a, b) => parseISO(a.dueDate).getTime() - parseISO(b.dueDate).getTime()) || [];
+
+  const getAssignee = (assigneeId: string) => employees?.find((e) => e.id === assigneeId);
+
+  if (!isClient) {
+    return null;
+  }
 
   return (
     <div className="flex flex-col gap-8">
@@ -59,9 +88,7 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{inProgressTasks}</div>
-            <p className="text-xs text-muted-foreground">
-              Currently active tasks
-            </p>
+            <p className="text-xs text-muted-foreground">Currently active tasks</p>
           </CardContent>
         </Card>
         <Card>
@@ -70,19 +97,19 @@ export default function DashboardPage() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{employees.length}</div>
+            <div className="text-2xl font-bold">{employees?.length || 0}</div>
             <p className="text-xs text-muted-foreground">Active employees</p>
           </CardContent>
         </Card>
       </div>
-      
+
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>Tasks Overview</CardTitle>
           </CardHeader>
           <CardContent className="pl-2">
-            <OverviewChart />
+            <OverviewChart tasks={tasks || []} />
           </CardContent>
         </Card>
 
@@ -115,7 +142,7 @@ export default function DashboardPage() {
                         {daysLeft < 0 ? 'Overdue' : daysLeft === 0 ? 'Today' : `in ${daysLeft}d`}
                       </div>
                     </div>
-                  )
+                  );
                 })
               ) : (
                 <p className="text-sm text-muted-foreground">No tasks are due soon.</p>

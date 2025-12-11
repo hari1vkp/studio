@@ -1,14 +1,18 @@
 'use client';
 
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts';
-import { tasks } from '@/lib/data';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import {
   ChartContainer,
   ChartTooltipContent,
 } from '@/components/ui/chart';
+import type { Task } from '@/lib/types';
 
-export function OverviewChart() {
+type OverviewChartProps = {
+  tasks: Task[];
+};
+
+export function OverviewChart({ tasks }: OverviewChartProps) {
   const data = [
     {
       name: 'To Do',
