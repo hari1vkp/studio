@@ -29,7 +29,6 @@ import { useToast } from '@/hooks/use-toast';
 export function CreateTask() {
   const [isClient, setIsClient] = useState(false);
   const [isDialogOpen, setDialogOpen] = useState(false);
-  const [isDatePopoverOpen, setDatePopoverOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [assigneeId, setAssigneeId] = useState<string | undefined>();
@@ -135,7 +134,7 @@ export function CreateTask() {
             <Label htmlFor="due-date" className="text-right">
               Due Date
             </Label>
-            <Popover open={isDatePopoverOpen} onOpenChange={setDatePopoverOpen}>
+            <Popover>
               <PopoverTrigger asChild>
                 <Button
                   variant={'outline'}
@@ -149,10 +148,7 @@ export function CreateTask() {
                 <Calendar 
                   mode="single" 
                   selected={dueDate} 
-                  onSelect={(date) => {
-                    setDueDate(date);
-                    setDatePopoverOpen(false);
-                  }} 
+                  onSelect={setDueDate}
                   initialFocus 
                 />
               </PopoverContent>
