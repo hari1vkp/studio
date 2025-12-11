@@ -1,6 +1,6 @@
 'use client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import type { Task, Employee } from '@/lib/types';
 import { TaskStatusBadge } from './task-status-badge';
@@ -59,7 +59,6 @@ export function TaskCard({ task }: TaskCardProps) {
                   <Tooltip>
                     <TooltipTrigger>
                       <Avatar className="h-8 w-8">
-                        <AvatarImage src={assignee.avatar} alt={assignee.name} />
                         <AvatarFallback>{assignee.name.charAt(0)}</AvatarFallback>
                       </Avatar>
                     </TooltipTrigger>
@@ -101,7 +100,6 @@ export function TaskCard({ task }: TaskCardProps) {
                 {assignee && (
                   <>
                     <Avatar className="h-6 w-6">
-                      <AvatarImage src={assignee.avatar} alt={assignee.name} />
                       <AvatarFallback>{assignee.name.charAt(0)}</AvatarFallback>
                     </Avatar>
                     <span>{assignee.name}</span>

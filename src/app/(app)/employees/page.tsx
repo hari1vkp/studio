@@ -10,7 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -35,7 +35,6 @@ import { Label } from '@/components/ui/label';
 import { PlusCircle, Trash2 } from 'lucide-react';
 import type { Employee } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useCollection, addDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { useFirestore, useMemoFirebase } from '@/firebase/provider';
@@ -45,7 +44,7 @@ export default function EmployeesPage() {
   const [isAddDialogOpen, setAddDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
-  const [newEmployee, setNewEmployee] = useState({ name: '', email: '', avatar: '' });
+  const [newEmployee, setNewEmployee] = useState({ name: '', email: '' });
   const { toast } = useToast();
 
   const firestore = useFirestore();
@@ -70,13 +69,11 @@ export default function EmployeesPage() {
       return;
     }
     
-    const avatarUrl = newEmployee.avatar || PlaceHolderImages.find(img => img.id === `avatar-${((employees?.length || 0) % 5) + 1}`)?.imageUrl || 'https://picsum.photos/seed/6/200/200';
-    
     if (firestore && employeesQuery) {
-        addDocumentNonBlocking(employeesQuery, { ...newEmployee, avatar: avatarUrl });
+        addDocumentNonBlocking(employeesQuery, newEmployee);
     }
 
-    setNewEmployee({ name: '', email: '', avatar: '' });
+    setNewEmployee({ name: '', email: '' });
     setAddDialogOpen(false);
     toast({
       title: 'Employee Added',
@@ -152,18 +149,6 @@ export default function EmployeesPage() {
                   placeholder="e.g. jane.doe@example.com"
                 />
               </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="avatar" className="text-right">
-                  Avatar URL
-                </Label>
-                <Input
-                  id="avatar"
-                  value={newEmployee.avatar}
-                  onChange={(e) => setNewEmployee({ ...newEmployee, avatar: e.target.value })}
-                  className="col-span-3"
-                  placeholder="(Optional) Image URL"
-                />
-              </div>
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => setAddDialogOpen(false)}>Cancel</Button>
@@ -188,7 +173,6 @@ export default function EmployeesPage() {
                 <TableCell>
                   <div className="flex items-center gap-4">
                     <Avatar>
-                      <AvatarImage src={employee.avatar} alt={employee.name} />
                       <AvatarFallback>{employee.name.charAt(0)}</AvatarFallback>
                     </Avatar>
                     <span className="font-medium">{employee.name}</span>

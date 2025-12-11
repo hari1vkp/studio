@@ -4,7 +4,6 @@ export type Employee = {
   id: string;
   name: string;
   email: string;
-  avatar: string;
 };
 
 export type Task = {

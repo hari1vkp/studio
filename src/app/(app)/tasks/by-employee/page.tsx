@@ -1,7 +1,7 @@
 'use client';
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { TaskCard } from '@/components/app/task-card';
 import { CreateTask } from '@/components/app/create-task';
 import { useState, useEffect } from 'react';
@@ -55,7 +55,6 @@ export default function TasksByEmployeePage() {
             <AccordionTrigger className="bg-card hover:no-underline rounded-lg px-6 py-4 shadow-sm data-[state=open]:rounded-b-none">
               <div className="flex items-center gap-4">
                 <Avatar>
-                  <AvatarImage src={employee.avatar} alt={employee.name} />
                   <AvatarFallback>{employee.name.charAt(0)}</AvatarFallback>
                 </Avatar>
                 <div>

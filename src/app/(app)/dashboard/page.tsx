@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { OverviewChart } from '@/components/app/overview-chart';
 import { isBefore, parseISO, differenceInDays } from 'date-fns';
 import { AlertCircle, CheckCircle2, CircleDashed, Users, ClipboardList } from 'lucide-react';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useCollection, useUser } from '@/firebase';
 import { collection, collectionGroup } from 'firebase/firestore';
 import { useFirestore, useMemoFirebase } from '@/firebase/provider';
@@ -130,7 +130,6 @@ export default function DashboardPage() {
                     <div key={task.id} className="flex items-center">
                       {assignee && (
                         <Avatar className="h-9 w-9">
-                          <AvatarImage src={assignee.avatar} alt={assignee.name} />
                           <AvatarFallback>{assignee.name.charAt(0)}</AvatarFallback>
                         </Avatar>
                       )}
