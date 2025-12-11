@@ -6,7 +6,7 @@ import { isBefore, parseISO, differenceInDays } from 'date-fns';
 import { AlertCircle, CheckCircle2, CircleDashed, Users, ClipboardList } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useCollection, useUser } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { collection, collectionGroup } from 'firebase/firestore';
 import { useFirestore, useMemoFirebase } from '@/firebase/provider';
 import type { Employee, Task } from '@/lib/types';
 import { useEffect, useState } from 'react';
@@ -27,9 +27,9 @@ export default function DashboardPage() {
   const { data: employees } = useCollection<Employee>(employeesQuery);
 
   const tasksQuery = useMemoFirebase(() => {
-    if (!firestore || !user) return null;
-    return collection(firestore, 'users', user.uid, 'tasks');
-  }, [firestore, user]);
+    if (!firestore) return null;
+    return collectionGroup(firestore, 'tasks');
+  }, [firestore]);
   const { data: tasks } = useCollection<Task>(tasksQuery);
 
   const totalTasks = tasks?.length || 0;

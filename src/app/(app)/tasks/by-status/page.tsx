@@ -5,7 +5,7 @@ import { CreateTask } from '@/components/app/create-task';
 import { TaskBoard } from '@/components/app/task-board';
 import type { Task } from '@/lib/types';
 import { useCollection, useUser } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { collection, collectionGroup } from 'firebase/firestore';
 import { useFirestore, useMemoFirebase } from '@/firebase/provider';
 
 export default function TasksByStatusPage() {
@@ -14,9 +14,9 @@ export default function TasksByStatusPage() {
   const { user } = useUser();
 
   const tasksQuery = useMemoFirebase(() => {
-    if (!firestore || !user) return null;
-    return collection(firestore, 'users', user.uid, 'tasks');
-  }, [firestore, user]);
+    if (!firestore) return null;
+    return collectionGroup(firestore, 'tasks');
+  }, [firestore]);
   const { data: tasks } = useCollection<Task>(tasksQuery);
 
   useEffect(() => {
