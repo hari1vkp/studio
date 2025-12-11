@@ -146,7 +146,10 @@ export function CreateTask() {
                     {dueDate ? format(dueDate, 'PPP') : <span>Pick a date</span>}
                   </Button>
               </DialogTrigger>
-              <DialogContent className="w-auto p-0 flex justify-center">
+              <DialogContent className="w-auto p-0">
+                <DialogHeader>
+                  <DialogTitle className="sr-only">Pick a Date</DialogTitle>
+                </DialogHeader>
                  <Calendar 
                     mode="single" 
                     selected={dueDate} 
