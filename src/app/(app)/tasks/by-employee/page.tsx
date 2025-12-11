@@ -5,15 +5,14 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { TaskCard } from '@/components/app/task-card';
 import { CreateTask } from '@/components/app/create-task';
 import { useState, useEffect } from 'react';
-import { useCollection, useUser } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { useCollection } from '@/firebase';
+import { collection, collectionGroup } from 'firebase/firestore';
 import { useFirestore, useMemoFirebase } from '@/firebase/provider';
 import type { Employee, Task } from '@/lib/types';
 
 export default function TasksByEmployeePage() {
   const [isClient, setIsClient] = useState(false);
   const firestore = useFirestore();
-  const { user } = useUser();
 
   useEffect(() => {
     setIsClient(true);
@@ -26,9 +25,10 @@ export default function TasksByEmployeePage() {
   const { data: employees } = useCollection<Employee>(employeesQuery);
 
   const tasksQuery = useMemoFirebase(() => {
-    if (!firestore || !user) return null;
-    return collection(firestore, 'users', user.uid, 'tasks');
-  }, [firestore, user]);
+    if (!firestore) return null;
+    // Query the 'tasks' collection group across all users
+    return collectionGroup(firestore, 'tasks');
+  }, [firestore]);
   const { data: tasks } = useCollection<Task>(tasksQuery);
 
   const tasksByEmployee = employees?.map((employee) => ({
