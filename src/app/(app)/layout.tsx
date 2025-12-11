@@ -6,13 +6,15 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider>
       <div className="min-h-screen bg-background">
-        <Sidebar variant="inset" collapsible="icon">
+        <Sidebar>
           <SidebarNav />
         </Sidebar>
         <SidebarInset>
           <Header />
           <main className="p-4 sm:p-6 lg:p-8">
-            {children}
+            <div className="max-w-7xl mx-auto">
+              {children}
+            </div>
           </main>
         </SidebarInset>
       </div>

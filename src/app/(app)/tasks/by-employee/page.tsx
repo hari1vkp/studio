@@ -11,7 +11,7 @@ export default function TasksByEmployeePage() {
   }));
 
   return (
-    <div className="flex flex-col gap-8 max-w-7xl mx-auto">
+    <div className="flex flex-col gap-8">
       <div className="flex justify-between items-start gap-4">
         <div className="flex-1">
           <h1 className="text-3xl font-bold tracking-tight">Tasks by Employee</h1>
