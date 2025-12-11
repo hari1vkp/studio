@@ -66,25 +66,35 @@ service cloud.firestore {
       allow update: if isOwner(employeeId);
       allow delete: if isOwner(employeeId);
     }
-
+    
     /**
      * @description
-     *   Manages tasks, which are private to the assigned user (employee).
-     *   Access is strictly limited to the user whose ID appears in the path.
+     *   Manages a user's individual tasks.
+     *   Access is strictly limited to the user whose ID appears in the path for read/update/delete.
+     *   Creation is allowed by any authenticated user.
      * @path /users/{userId}/tasks/{taskId}
-     * @allow (create) An authenticated user creates a task for themselves. `auth.uid: 'user_a'`, `path: /users/user_a/tasks/new_task`
-     * @allow (list) An authenticated user lists their own tasks. `auth.uid: 'user_a'`, `path: /users/user_a/tasks`
+     * @allow (create) An authenticated user creates a task for any user. `auth.uid: 'user_a'`, `path: /users/user_b/tasks/new_task`
      * @deny (get) A user tries to read a task belonging to another user. `auth.uid: 'user_b'`, `path: /users/user_a/tasks/some_task`
      * @deny (create) A user creates a task with a mismatched assigneeId in the data. `auth.uid: 'user_a'`, `path: /users/user_a/tasks/new_task`, `data: { assigneeId: 'user_b' }`
      * @principle Restricts access to a user's own data tree and validates relational integrity.
      */
     match /users/{userId}/tasks/{taskId} {
       allow get: if isOwner(userId);
-      // Allow any signed-in user to list tasks for collection group queries
-      allow list: if isSignedIn();
       allow create: if isSignedIn() && request.resource.data.assigneeId == userId;
       allow update: if isExistingOwner(userId) && request.resource.data.assigneeId == resource.data.assigneeId;
       allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description
+     *   Rule for collection group queries on 'tasks'.
+     *   Allows any authenticated user to list all tasks across all users.
+     *   This is necessary for features like the 'Tasks by Employee' view.
+     * @path /users/{userId}/tasks/{taskId}
+     * @allow (list) An authenticated user performs a collection group query on 'tasks'.
+     */
+    match /{path=**}/tasks/{taskId} {
+      allow list: if isSignedIn();
     }
   }
 }
