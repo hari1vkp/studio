@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -22,6 +23,8 @@ import { format } from 'date-fns';
 import { employees } from '@/lib/data';
 
 export function CreateTask() {
+  const [dueDate, setDueDate] = useState<Date | undefined>();
+
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -73,14 +76,19 @@ export function CreateTask() {
               <PopoverTrigger asChild>
                 <Button
                   variant={'outline'}
-                  className={cn('w-full justify-start text-left font-normal col-span-3', !Date && 'text-muted-foreground')}
+                  className={cn('w-full justify-start text-left font-normal col-span-3', !dueDate && 'text-muted-foreground')}
                 >
                   <CalendarIcon className="mr-2 h-4 w-4" />
-                  {Date ? format(new Date(), 'PPP') : <span>Pick a date</span>}
+                  {dueDate ? format(dueDate, 'PPP') : <span>Pick a date</span>}
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0">
-                <Calendar mode="single" initialFocus />
+                <Calendar 
+                  mode="single"
+                  selected={dueDate}
+                  onSelect={setDueDate}
+                  initialFocus
+                />
               </PopoverContent>
             </Popover>
           </div>
